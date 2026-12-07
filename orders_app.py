@@ -53,13 +53,51 @@ def link_whatsapp(simu, ujumbe):
         return f"https://whatsapp.com{namba}&text={urllib.parse.quote(ujumbe)}"
     return None
 
-st.markdown("""
+mstari_jgr = ("🐆 JAGUAR SYSTEM TZ  •  ") * 12
+
+st.markdown(f"""
 <style>
-    .shop-card {
-        background-color: #111827; border: 1.5px solid #334155;
+    @keyframes tembeaJgrBg {{
+        0%   {{ transform: translateX(0%); color: rgba(250, 204, 21, 0.14); }}
+        25%  {{ color: rgba(56, 189, 248, 0.14); }}
+        50%  {{ color: rgba(74, 222, 128, 0.14); }}
+        75%  {{ color: rgba(244, 114, 182, 0.14); }}
+        100% {{ transform: translateX(-50%); color: rgba(251, 146, 60, 0.14); }}
+    }}
+    .stApp {{
+        background-color: #000000 !important;
+        color: #FFFFFF !important;
+    }}
+    .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp span {{
+        color: #FFFFFF !important;
+    }}
+    input, textarea {{
+        background-color: #09090B !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #475569 !important;
+    }}
+    .jgr-bg-wall {{
+        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+        overflow: hidden; pointer-events: none; z-index: 0;
+        display: flex; flex-direction: column; justify-content: space-around;
+    }}
+    .jgr-bg-row {{
+        white-space: nowrap; font-size: 36px; font-weight: 900; letter-spacing: 5px;
+        animation: tembeaJgrBg 24s linear infinite;
+    }}
+    .shop-card {{
+        background-color: #09090B; border: 1.5px solid #F59E0B;
         border-radius: 14px; padding: 16px; margin-bottom: 14px;
-    }
+        position: relative; z-index: 2;
+    }}
 </style>
+<div class="jgr-bg-wall">
+    <div class="jgr-bg-row">{mstari_jgr}</div>
+    <div class="jgr-bg-row" style="animation-duration: 30s;">{mstari_jgr}</div>
+    <div class="jgr-bg-row" style="animation-duration: 19s;">{mstari_jgr}</div>
+    <div class="jgr-bg-row" style="animation-duration: 27s;">{mstari_jgr}</div>
+    <div class="jgr-bg-row" style="animation-duration: 22s;">{mstari_jgr}</div>
+</div>
 """, unsafe_allow_html=True)
 
 
