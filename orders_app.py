@@ -55,15 +55,13 @@ def link_whatsapp(simu, ujumbe):
 
 st.markdown("""
 <style>
-    .stApp { background-color: #09090B; color: #FFFFFF; }
-    [data-testid="stHeader"] { background-color: rgba(0,0,0,0); }
-    [data-testid="stDecoration"], #MainMenu { display: none !important; }
     .shop-card {
         background-color: #111827; border: 1.5px solid #334155;
         border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 if "kampuni_id" not in st.session_state:
     st.session_state.kampuni_id = None
