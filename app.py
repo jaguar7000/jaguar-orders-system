@@ -249,7 +249,7 @@ if "user_id" not in st.session_state:
     st.session_state.jina_duka = ""
     st.session_state.username = ""
 if "auth_mode" not in st.session_state:
-    st.session_state.auth_mode = "Sign In"
+    st.session_state.auth_mode = None
 
 def onyesha_powered_by():
     st.markdown("""
@@ -400,116 +400,121 @@ def pata_wakati_tz():
 siku_leo, tarehe_leo, muda_kamili = pata_wakati_tz()
 
 
+
 if st.session_state.user_id is None:
     st.title(f"🐆 {T['welcome']}")
     st.caption(f"🕒 {muda_kamili} (EAT)")
-    st.write(T["choose_auth"])
 
-    # Vitufe vikubwa vya kuchagua Sign In au Register mtu akifungua link
-    b_col1, b_col2, b_col3 = st.columns(3)
-    with b_col1:
-        if st.button(T["btn_signin"], use_container_width=True):
-            st.session_state.auth_mode = "Sign In"
-            st.rerun()
-    with b_col2:
-        if st.button(T["btn_register"], use_container_width=True):
-            st.session_state.auth_mode = "Register"
-            st.rerun()
-    with b_col3:
-        if st.button(T["reset_tab"], use_container_width=True):
-            st.session_state.auth_mode = "Reset"
-            st.rerun()
-
-    st.divider()
-
-    # Onyesha ujumbe wa mafanikio akihamishwa kutoka Register kwenda Sign In
-    if st.session_state.get("reg_done"):
-        st.success(T["reg_success"])
-        st.session_state.reg_done = False
-
-    # --- 1. SIGN IN ---
-    if st.session_state.auth_mode == "Sign In":
-        st.subheader(T["btn_signin"])
-        u_in = st.text_input(T["user"], key="l_user")
-        p_in = st.text_input(T["pass"], type="password", key="l_pass")
-        if st.button(T["login_btn"], use_container_width=True):
-            conn = get_conn()
-            cur = conn.cursor()
-            cur.execute("SELECT id, jina_duka, username FROM watumiaji WHERE username = %s AND password_hash = %s", (u_in.strip(), hash_password(p_in)))
-            row = cur.fetchone()
-            conn.close()
-            if row:
-                st.session_state.user_id, st.session_state.jina_duka, st.session_state.username = row[0], row[1], row[2]
+    # Kama hajakamilisha usajili, mpe machaguo mawili wazi mwanzoni
+    if st.session_state.auth_mode is None:
+        st.subheader(T["choose_auth"])
+        c_reg, c_log = st.columns(2)
+        with c_reg:
+            if st.button(T["btn_register"], use_container_width=True):
+                st.session_state.auth_mode = "Register"
                 st.rerun()
-            else:
-                st.error(T["login_err"])
+        with c_log:
+            if st.button(T["btn_signin"], use_container_width=True):
+                st.session_state.auth_mode = "Sign In"
+                st.rerun()
 
-    # --- 2. REGISTER (NEW USER) ---
-    elif st.session_state.auth_mode == "Register":
-        st.subheader(T["btn_register"])
-        d_new = st.text_input(T["shop_name"])
-        e_new = st.text_input(T["email"])
-        u_new = st.text_input(T["user"], key="r_user")
-        p_new = st.text_input(T["pass"], type="password", key="r_pass")
-        p_cnf = st.text_input(T["conf_pass"], type="password")
-        if st.button(T["signup_btn"], use_container_width=True):
-            if not d_new or not e_new or not u_new or not p_new:
-                st.warning(T["fill_all"])
-            elif p_new != p_cnf:
-                st.error(T["pass_mismatch"])
-            else:
-                try:
-                    conn = get_conn()
-                    cur = conn.cursor()
-                    cur.execute("INSERT INTO watumiaji (jina_duka, email, username, password_hash) VALUES (%s, %s, %s, %s)", (d_new.strip(), e_new.strip(), u_new.strip(), hash_password(p_new)))
+    else:
+        nav_b1, nav_b2, nav_b3 = st.columns(3)
+        with nav_b1:
+            if st.button(T["btn_signin"], use_container_width=True):
+                st.session_state.auth_mode = "Sign In"
+                st.rerun()
+        with nav_b2:
+            if st.button(T["btn_register"], use_container_width=True):
+                st.session_state.auth_mode = "Register"
+                st.rerun()
+        with nav_b3:
+            if st.button(T["reset_tab"], use_container_width=True):
+                st.session_state.auth_mode = "Reset"
+                st.rerun()
+
+        st.divider()
+
+        if st.session_state.get("reg_done"):
+            st.success(T["reg_success"])
+            st.session_state.reg_done = False
+
+        # --- SIGN IN ---
+        if st.session_state.auth_mode == "Sign In":
+            st.subheader(T["btn_signin"])
+            u_in = st.text_input(T["user"], key="l_user")
+            p_in = st.text_input(T["pass"], type="password", key="l_pass")
+            if st.button(T["login_btn"], use_container_width=True):
+                conn = get_conn()
+                cur = conn.cursor()
+                cur.execute("SELECT id, jina_duka, username FROM watumiaji WHERE username = %s AND password_hash = %s", (u_in.strip(), hash_password(p_in)))
+                row = cur.fetchone()
+                conn.close()
+                if row:
+                    st.session_state.user_id, st.session_state.jina_duka, st.session_state.username = row[0], row[1], row[2]
+                    st.rerun()
+                else:
+                    st.error(T["login_err"])
+
+        # --- REGISTER (NEW USER) ---
+        elif st.session_state.auth_mode == "Register":
+            st.subheader(T["btn_register"])
+            d_new = st.text_input(T["shop_name"])
+            e_new = st.text_input(T["email"])
+            u_new = st.text_input(T["user"], key="r_user")
+            p_new = st.text_input(T["pass"], type="password", key="r_pass")
+            p_cnf = st.text_input(T["conf_pass"], type="password")
+            if st.button(T["signup_btn"], use_container_width=True):
+                if not d_new or not e_new or not u_new or not p_new:
+                    st.warning(T["fill_all"])
+                elif p_new != p_cnf:
+                    st.error(T["pass_mismatch"])
+                else:
+                    try:
+                        conn = get_conn()
+                        cur = conn.cursor()
+                        cur.execute("INSERT INTO watumiaji (jina_duka, email, username, password_hash) VALUES (%s, %s, %s, %s)", (d_new.strip(), e_new.strip(), u_new.strip(), hash_password(p_new)))
+                        conn.commit()
+                        conn.close()
+                        st.session_state.reg_done = True
+                        st.session_state.auth_mode = "Sign In"
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # --- FORGOT PASSWORD ---
+        elif st.session_state.auth_mode == "Reset":
+            st.subheader(T["reset_tab"])
+            reset_email = st.text_input(T["email"])
+            if st.button("📩 Send OTP"):
+                conn = get_conn()
+                cur = conn.cursor()
+                cur.execute("SELECT id FROM watumiaji WHERE email = %s", (reset_email.strip(),))
+                if cur.fetchone():
+                    otp = str(random.randint(100000, 999999))
+                    cur.execute("UPDATE watumiaji SET otp_code = %s WHERE email = %s", (otp, reset_email.strip()))
                     conn.commit()
-                    conn.close()
-                    # Ondoka kwenye Register na kumpeleka moja kwa moja Sign In
+                    res = tuma_otp_email(reset_email.strip(), otp)
+                    st.success("OTP Sent!") if res is True else st.warning(f"OTP: {otp}")
+                else:
+                    st.error(T["login_err"])
+                conn.close()
+
+            otp_in = st.text_input("OTP")
+            new_p = st.text_input(T["pass"], type="password")
+            if st.button("✅ Reset"):
+                conn = get_conn()
+                cur = conn.cursor()
+                cur.execute("SELECT id FROM watumiaji WHERE email = %s AND otp_code = %s", (reset_email.strip(), otp_in.strip()))
+                if cur.fetchone() and new_p:
+                    cur.execute("UPDATE watumiaji SET password_hash = %s, otp_code = NULL WHERE email = %s", (hash_password(new_p), reset_email.strip()))
+                    conn.commit()
                     st.session_state.reg_done = True
                     st.session_state.auth_mode = "Sign In"
                     st.rerun()
-                except Exception as e:
-                    st.error(f"Error: {e}")
-
-    # --- 3. FORGOT PASSWORD (OTP) ---
-    elif st.session_state.auth_mode == "Reset":
-        st.subheader(T["reset_tab"])
-        reset_email = st.text_input(T["email"])
-        if st.button("📩 Send 6-Digit OTP"):
-            conn = get_conn()
-            cur = conn.cursor()
-            cur.execute("SELECT id FROM watumiaji WHERE email = %s", (reset_email.strip(),))
-            found = cur.fetchone()
-            if found:
-                otp = str(random.randint(100000, 999999))
-                cur.execute("UPDATE watumiaji SET otp_code = %s WHERE email = %s", (otp, reset_email.strip()))
-                conn.commit()
-                res = tuma_otp_email(reset_email.strip(), otp)
-                if res is True:
-                    st.success("OTP sent! Check your email.")
                 else:
-                    st.warning(f"OTP Code: {otp}")
-            else:
-                st.error("Email not found!")
-            conn.close()
-
-        otp_in = st.text_input("OTP Code")
-        new_p = st.text_input(T["pass"], type="password")
-        if st.button("✅ Reset Password Now"):
-            conn = get_conn()
-            cur = conn.cursor()
-            cur.execute("SELECT id FROM watumiaji WHERE email = %s AND otp_code = %s", (reset_email.strip(), otp_in.strip()))
-            valid = cur.fetchone()
-            if valid and new_p:
-                cur.execute("UPDATE watumiaji SET password_hash = %s, otp_code = NULL WHERE email = %s", (hash_password(new_p), reset_email.strip()))
-                conn.commit()
-                st.session_state.reg_done = True
-                st.session_state.auth_mode = "Sign In"
-                st.rerun()
-            else:
-                st.error("Invalid OTP!")
-            conn.close()
-
+                    st.error(T["login_err"])
+                conn.close()
 
 else:
     uid = st.session_state.user_id
